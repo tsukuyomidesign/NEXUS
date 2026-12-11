@@ -39,10 +39,19 @@ font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:
 .spec li span{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .spec li b{font-weight:300;font-size:21px;letter-spacing:-.01em;text-align:right}
 .spec .fn{margin-top:18px;font:400 10px/1.7 var(--mono);color:var(--mute);letter-spacing:.04em;max-width:38ch}
-.scroll{height:240vh}
+.scroll{height:900vh}
 .grain{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.035;mix-blend-mode:overlay;background-size:180px;
 background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 body.nogl::after{content:"WebGL is not available in this browser.";position:fixed;inset:0;display:grid;place-items:center;z-index:3;font:500 12px var(--mono);color:var(--mute);letter-spacing:.1em}
+.tabs,.sw{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.tabs button,.sw button{pointer-events:auto;cursor:pointer;background:none;color:var(--mute);border:1px solid var(--line);padding:10px 14px;font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;transition:color .3s,border-color .3s}
+.tabs button.on,.sw button.on{color:var(--ink);border-color:var(--ink)}
+.sw i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
+.lab{position:fixed;z-index:3;left:0;top:0;padding:0 0 0 46px;font:500 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);opacity:0;pointer-events:none;white-space:nowrap}
+.lab::before{content:"";position:absolute;left:0;top:5px;width:36px;border-top:1px solid var(--ink)}
+.spec.fin{right:auto;left:5vw;top:auto;bottom:calc(7vh + env(safe-area-inset-bottom,0px));transform:none;width:auto}
+.spec.fin h2{font-size:clamp(40px,5.4vw,88px);margin:14px 0 10px}
+@media (max-width:760px){.tabs button,.sw button{padding:9px 10px;font-size:10px}.spec.fin{left:20px}.spec.fin h2{font-size:clamp(36px,11vw,52px)}}
 @media (max-width:760px){
 .word{font-size:34vw;transform:translateY(-14vh)}
 .top{font-size:10px;padding-left:20px;padding-right:20px}.top span:last-child{display:none}
@@ -77,6 +86,11 @@ body.nogl::after{content:"WebGL is not available in this browser.";position:fixe
   </ul>
   <p class="fn">Concept product by TSUKUYOMI LAB. Values are design targets, not a shipping device.</p>
 </aside>
+<aside class="spec" id="s2" style="top:calc(110px + env(safe-area-inset-top,0px));right:auto;left:5vw;transform:none"><div class="k">02 / Engineered as one</div><h2>Six parts. One machine.</h2><p class="fn">Conceptual visualisation, not a confirmed engineering drawing.</p></aside>
+<aside class="spec" id="s3"><div class="k">03 / The interface</div><h2>An OS you can hold.</h2><div class="tabs"><button class="on" data-m="0">Now playing</button><button data-m="1">Library</button><button data-m="2">Settings</button></div><p class="fn">Interactive concept demo.</p></aside>
+<aside class="spec" id="s4"><div class="k">04 / Finishes</div><h2 id="fn">Silver</h2><div class="sw"><button data-c="0"><i style="background:#373a3f"></i>Graphite</button><button data-c="1"><i style="background:#a89f92"></i>Titanium</button><button class="on" data-c="2"><i style="background:#d0d3d8"></i>Silver</button></div><p class="fn">One geometry, three finishes.</p></aside>
+<aside class="spec fin" id="s7"><div class="k">001 — Portable audio</div><h2>NEXUS N-01</h2><p class="fn">Sound, machined. · Concept product</p></aside>
+<div id="labs"><div class="lab">Glass display</div><div class="lab">Control wheel</div><div class="lab">Logic board</div><div class="lab">Aluminium frame</div><div class="lab">Cell</div><div class="lab">Back panel</div></div>
 <main class="scroll"></main>
 <div class="grain"></div>
 
@@ -125,24 +139,28 @@ function brushed(){const c=document.createElement('canvas');c.width=c.height=512
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;}
 
 /* ---------- device ---------- */
-const W=1,H=1.7,D=.1,R=.17,B=.014,FZ=D/2+B;
+const W=1,H=1.7,R=.17,B=.014,FZ=.052;
 const dev=new THREE.Group();scene.add(dev);
 const br=brushed();
 const metal=new THREE.MeshStandardMaterial({color:0xd0d3d8,metalness:1,roughness:.3,roughnessMap:br});
-const bodyG=new THREE.ExtrudeGeometry(rr(W-2*B,H-2*B,R-B),{depth:D,bevelEnabled:true,bevelThickness:B,bevelSize:B,bevelSegments:5,curveSegments:40});
-bodyG.translate(0,0,-D/2);
-dev.add(new THREE.Mesh(bodyG,metal));
+const G={};['glass','front','pcb','frame','cell','back'].forEach(k=>{G[k]=new THREE.Group();dev.add(G[k]);});
+function part(z0,dep,hole){const s=rr(W-2*B,H-2*B,R-B);if(hole)s.holes.push(rr(W-.2,H-.2,.1));
+  const g=new THREE.ExtrudeGeometry(s,{depth:dep,bevelEnabled:true,bevelThickness:.009,bevelSize:B,bevelSegments:4,curveSegments:32});g.translate(0,0,z0+.009);return new THREE.Mesh(g,metal);}
+G.back.add(part(-.052,.014));G.frame.add(part(-.02,.022,1));G.front.add(part(.02,.014));
+{const p=new THREE.Mesh(new THREE.ExtrudeGeometry(rr(.72,1.4,.05),{depth:.006,bevelEnabled:false}),new THREE.MeshStandardMaterial({color:0x1b1d20,metalness:.6,roughness:.45}));p.position.z=.006;G.pcb.add(p);
+ [[-.15,.45,.22,.22],[.2,.2,.16,.12],[0,-.25,.3,.18],[-.2,-.55,.14,.14]].forEach(c=>{const m=new THREE.Mesh(new THREE.BoxGeometry(c[2],c[3],.008),new THREE.MeshStandardMaterial({color:0x9aa0a7,metalness:1,roughness:.3}));m.position.set(c[0],c[1],.016);G.pcb.add(m);});
+ const b=new THREE.Mesh(new THREE.ExtrudeGeometry(rr(.62,.95,.05),{depth:.012,bevelEnabled:false}),new THREE.MeshStandardMaterial({color:0x6f757c,metalness:.9,roughness:.5}));b.position.z=-.012;G.cell.add(b);}
 
 // screen
 const sc=document.createElement('canvas');sc.width=420;sc.height=450;const sx=sc.getContext('2d');
 const stex=new THREE.CanvasTexture(sc);stex.encoding=THREE.sRGBEncoding;stex.anisotropy=8;
 const bezel=new THREE.Mesh(plate(.87,.93,.07),new THREE.MeshStandardMaterial({color:0x040405,roughness:.18,metalness:.4}));
-bezel.position.set(0,.33,FZ+.0015);dev.add(bezel);
+bezel.position.set(0,.33,FZ+.0015);G.glass.add(bezel);
 const screen=new THREE.Mesh(plate(.84,.9,.06),new THREE.MeshStandardMaterial({color:0x000000,emissive:0xffffff,emissiveMap:stex,emissiveIntensity:1.25,roughness:.07,metalness:.25}));
-screen.position.set(0,.33,FZ+.003);dev.add(screen);
+screen.position.set(0,.33,FZ+.003);G.glass.add(screen);
 
 // dial
-const dial=new THREE.Group();dial.position.set(0,-.5,FZ);dev.add(dial);
+const dial=new THREE.Group();dial.position.set(0,-.5,FZ);G.front.add(dial);
 const ringMat=new THREE.MeshStandardMaterial({color:0xe4e7eb,metalness:1,roughness:.24});
 const ring=new THREE.Mesh(new THREE.CylinderGeometry(.262,.262,.028,96).rotateX(Math.PI/2),ringMat);ring.position.z=.014;dial.add(ring);
 const kn=new THREE.InstancedMesh(new THREE.BoxGeometry(.012,.0065,.03),ringMat,120),d=new THREE.Object3D();
@@ -157,8 +175,8 @@ dome.scale.z=.35;dome.position.z=.034;dial.add(dome);
 
 // side keys + port
 const keyM=new THREE.MeshStandardMaterial({color:0x9a9ea4,metalness:1,roughness:.35});
-[[.35,.22],[.02,.12]].forEach(k=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.012,k[1],.03),keyM);m.position.set(W/2+.002,k[0],0);dev.add(m);});
-const port=new THREE.Mesh(new THREE.BoxGeometry(.16,.022,.05),new THREE.MeshStandardMaterial({color:0x040405,roughness:.6}));port.position.set(0,-H/2-.0,0);dev.add(port);
+[[.35,.22],[.02,.12]].forEach(k=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.012,k[1],.03),keyM);m.position.set(W/2+.002,k[0],0);G.frame.add(m);});
+const port=new THREE.Mesh(new THREE.BoxGeometry(.16,.022,.05),new THREE.MeshStandardMaterial({color:0x040405,roughness:.6}));port.position.set(0,-H/2-.0,0);G.frame.add(port);
 
 // back engraving
 (function(){const c=document.createElement('canvas');c.width=512;c.height=870;const x=c.getContext('2d');x.textAlign='center';
@@ -168,7 +186,7 @@ const port=new THREE.Mesh(new THREE.BoxGeometry(.16,.022,.05),new THREE.MeshStan
   draw(1.5,1.5,'rgba(255,255,255,.55)');draw(0,0,'rgba(40,43,48,.95)');
   const t=new THREE.CanvasTexture(c);t.anisotropy=8;
   const m=new THREE.Mesh(new THREE.PlaneGeometry(.84,.84*870/512*.84/.84*.84),new THREE.MeshStandardMaterial({map:t,transparent:true,metalness:.6,roughness:.4,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
-  m.geometry=new THREE.PlaneGeometry(.84,.84*870/512);m.position.z=-FZ-.001;m.rotation.y=Math.PI;dev.add(m);})();
+  m.geometry=new THREE.PlaneGeometry(.84,.84*870/512);m.position.z=-FZ-.001;m.rotation.y=Math.PI;G.back.add(m);})();
 
 /* ---------- dust (depth cue) ---------- */
 const dust=(function(){const n=380,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=(Math.random()-.5)*9;a[i*3+1]=(Math.random()-.5)*5.5;a[i*3+2]=(Math.random()-.5)*8;}
@@ -180,6 +198,7 @@ const dust=(function(){const n=380,a=new Float32Array(n*3);for(let i=0;i<n;i++){
 /* ---------- screen content ---------- */
 function drawScreen(t){
   sx.fillStyle='#050607';sx.fillRect(0,0,420,450);sx.textBaseline='top';
+  if(S.mode){drawAlt();stex.needsUpdate=true;return;}
   sx.fillStyle='#8a9097';sx.font='500 13px "IBM Plex Mono",monospace';sx.textAlign='left';sx.fillText('NOW PLAYING',28,26);
   sx.textAlign='right';sx.fillText('FLAC · 96K',392,26);sx.textAlign='left';
   sx.fillStyle='#f1f3f5';sx.font='300 46px "Hanken Grotesk",sans-serif';sx.fillText('Ferrofluid',28,60);
@@ -193,10 +212,15 @@ function drawScreen(t){
   sx.fillStyle='#8a9097';sx.font='500 13px "IBM Plex Mono",monospace';sx.fillText(f(s),28,400);sx.textAlign='right';sx.fillText('3:42',392,400);sx.textAlign='left';
   stex.needsUpdate=true;
 }
-drawScreen(0);
+/* screen is drawn from the first frame */
 
 /* ---------- state, input, loop ---------- */
-const S={rot:0,x:0,y:0,p:0,intro:reduce?1:0};
+const S={rot:0,x:0,y:0,p:0,ex:0,zoom:1,mode:0,intro:reduce?1:0};
+function drawAlt(){sx.fillStyle='#8a9097';sx.font='500 13px "IBM Plex Mono",monospace';sx.textAlign='left';sx.fillText(S.mode==1?'LIBRARY':'SETTINGS',28,26);
+  const L=S.mode==1?[['Ferrofluid','Lab Session 01'],['Obsidian Hour','Lab Session 01'],['Cold Start','Machined Vol. 2'],['Tolerance','Machined Vol. 2'],['Anodise','Single']]:[['Brightness','70%'],['Equalizer','Flat'],['Format','FLAC · 96K'],['Interface','Dark']];
+  L.forEach((r,i)=>{const y=84+i*66;sx.fillStyle=i==0?'#ff5a1f':'#2a2d32';sx.fillRect(28,y-10,364,1);sx.fillStyle='#f1f3f5';sx.font='300 26px "Hanken Grotesk",sans-serif';sx.fillText(r[0],28,y+4);sx.fillStyle='#80858c';sx.font='400 14px "Hanken Grotesk",sans-serif';sx.textAlign='right';sx.fillText(r[1],392,y+12);sx.textAlign='left';});}
+const labEl=[...document.querySelectorAll('.lab')],labK=[['glass',.3,.33],['front',.26,-.5],['pcb',.36,.5],['frame',.5,.1],['cell',.3,-.45],['back',.4,.7]];
+function labs(E){dev.updateMatrixWorld(true);labK.forEach((k,i)=>{const v=new THREE.Vector3(k[1],k[2],0);G[k[0]].localToWorld(v);v.project(camera);labEl[i].style.transform='translate('+((v.x*.5+.5)*innerWidth)+'px,'+((-v.y*.5+.5)*innerHeight)+'px)';labEl[i].style.opacity=Math.max(0,(E-.7)/.3);});}
 let mx=0,my=0,cx=0,cy=0,yaw=0,yawV=0,drag=false,lastX=0,camZ=5.2,fr=0;
 canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;try{canvas.setPointerCapture(e.pointerId);}catch(_){ }canvas.style.cursor='grabbing';});
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;if(drag){const dx=e.clientX-lastX;lastX=e.clientX;yawV=dx*.009;yaw+=yawV;}});
@@ -214,9 +238,10 @@ function frame(ts){
   dev.rotation.x=-.08+cy*.14+S.p*.1;
   dev.position.set(S.x,S.y+(1-I)*-.5+(reduce?0:Math.sin(t*.8)*.03),(1-I)*-1.5);
   dev.scale.setScalar(.9+.1*I);
-  camera.position.set(cx*.4,-cy*.2+.05,camZ+(1-I)*1.8);camera.lookAt(0,0,0);
+  camera.position.set(cx*.4,-cy*.2+.05,camZ/S.zoom+(1-I)*1.8);camera.lookAt(0,0,0);
   dust.rotation.y=t*.012+S.p*.4;dust.position.x=S.x*.35;
   renderer.toneMappingExposure=Math.max(.01,1.05*I);
+  const E=S.ex;G.glass.position.z=E*1.5;G.front.position.z=E*1.05;G.pcb.position.z=E*.55;G.cell.position.z=-E*.5;G.back.position.z=-E*1.1;labs(E);
   if((fr++&1)===0)drawScreen(t);
   renderer.render(scene,camera);requestAnimationFrame(frame);
 }
@@ -234,14 +259,24 @@ if(!reduce){
 }
 const mm=gsap.matchMedia();
 mm.add({m:'(max-width:760px)',d:'(min-width:761px)'},ctx=>{
-  const m=ctx.conditions.m;
-  gsap.timeline({scrollTrigger:{trigger:'.scroll',start:'top top',end:'bottom bottom',scrub:1.2}})
-    .to(S,{rot:Math.PI*.9,x:m?0:-1.15,y:m?.85:0,p:1,ease:'power2.inOut',duration:1},0)
-    .to('.heroUI',{opacity:0,y:-40,duration:.35,ease:'none'},0)
-    .to('#word',{xPercent:m?0:6,opacity:.55,duration:1,ease:'none'},0)
-    .fromTo('.spec',{autoAlpha:0},{autoAlpha:1,duration:.2,ease:'none'},.58)
-    .from('.spec .k,.spec h2,.spec li,.spec .fn',{y:22,opacity:0,stagger:.05,duration:.22,ease:'power2.out'},.6);
+  const m=ctx.conditions.m,X=m?0:-1.15,Y=m?.85:0;
+  const tl=gsap.timeline({defaults:{ease:'power2.inOut'},scrollTrigger:{trigger:'.scroll',start:'top top',end:'bottom bottom',scrub:1.2}});
+  const pn=(id,a,b)=>{tl.fromTo(id,{autoAlpha:0},{autoAlpha:1,duration:.3,ease:'none'},a);if(b)tl.to(id,{autoAlpha:0,duration:.3,ease:'none'},b);};
+  tl.to('.heroUI',{opacity:0,y:-40,duration:.5,ease:'none'},0)
+    .to('#word',{opacity:.3,duration:1,ease:'none'},0)
+    .to(S,{p:1,rot:.95,zoom:1.15,y:m?.5:0,duration:1},0)
+    .to(S,{ex:1,duration:.8},1)
+    .to(S,{ex:0,duration:.8},2.4)
+    .to(S,{rot:0,zoom:1,x:X,y:Y,duration:.8},3.2)
+    .to(S,{rot:.35,duration:.8},4.8)
+    .to(S,{rot:Math.PI*.9,duration:.9},5.9)
+    .to(S,{rot:Math.PI*2.1,x:0,y:0,duration:.9},7)
+    .to({},{duration:.01},7.99);
+  pn('#s2',1.2,2.9);pn('#s3',3.9,4.9);pn('#s4',5.1,5.9);pn('#spec',6.3,7);pn('#s7',7.5);
 });
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.mode=+b.dataset.m;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));drawScreen(performance.now()/1000);});
+const FIN=[['Graphite Black',0x373a3f],['Natural Titanium',0xa89f92],['Silver',0xd0d3d8]];
+document.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>{const f=FIN[+b.dataset.c],c=new THREE.Color(f[1]);gsap.to(metal.color,{r:c.r,g:c.g,b:c.b,duration:.9,ease:'power2.inOut'});document.getElementById('fn').textContent=f[0];document.querySelectorAll('.sw button').forEach(x=>x.classList.toggle('on',x===b));});
 })();
 </script>
 </body>
