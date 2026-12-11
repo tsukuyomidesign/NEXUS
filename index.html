@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NEXUS — Portable Audio · TSUKUYOMI LAB</title>
+<meta name="claude:search" content="Single-screen dark graphite landing page for NEXUS, a concept portable audio player. A brushed-silver 3D device floats over a huge outlined wordmark, rotates on drag and turns with scroll to reveal a short specification list. Cinematic studio lighting, minimal typography, similar to premium hardware product pages.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0f11;--ink:#eceef0;--mute:#80858c;--line:rgba(236,238,240,.14);--ember:#ff5a1f;
+--sans:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.bg{position:fixed;inset:0;z-index:0;background:radial-gradient(60% 55% at 50% 47%,#262a30 0%,#16181b 48%,#0b0c0e 100%)}
+.word{position:fixed;inset:0;z-index:1;display:grid;place-items:center;font-weight:200;font-size:27vw;line-height:1;letter-spacing:.01em;
+color:#121316;-webkit-text-stroke:1px rgba(236,238,240,.12);transform:translateY(-3vh);pointer-events:none;user-select:none;white-space:nowrap}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:2;display:block;touch-action:pan-y;cursor:grab}
+.top{position:fixed;z-index:3;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:16px;padding:calc(22px + env(safe-area-inset-top,0px)) 5vw 0;
+font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);pointer-events:none}
+.top i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ember);margin-right:10px;vertical-align:1px}
+.heroUI{position:fixed;inset:0;z-index:3;pointer-events:none}
+.hero{position:absolute;left:5vw;bottom:calc(7vh + env(safe-area-inset-bottom,0px))}
+.hero h1{font-weight:300;font-size:clamp(40px,5.4vw,88px);line-height:1;letter-spacing:-.035em}
+.ln{display:block;overflow:hidden;padding-bottom:.08em}.ln i{display:inline-block;font-style:normal}
+.hero p{margin-top:22px;max-width:30ch;font:400 12px/1.7 var(--mono);color:var(--mute);letter-spacing:.02em}
+.cue{position:absolute;right:5vw;bottom:calc(7vh + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:14px;
+font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.cue b{display:block;width:1px;height:52px;background:linear-gradient(var(--line),var(--ink));transform-origin:top;animation:cue 2.4s cubic-bezier(.7,0,.3,1) infinite}
+@keyframes cue{0%{transform:scaleY(0)}55%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+.spec{position:fixed;z-index:3;right:5vw;top:50%;transform:translateY(-50%);width:min(34vw,440px);visibility:hidden;opacity:0;pointer-events:none}
+.spec .k{font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ember)}
+.spec h2{font-weight:300;font-size:clamp(26px,2.7vw,40px);line-height:1.08;letter-spacing:-.025em;margin:16px 0 28px}
+.spec ul{list-style:none}
+.spec li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:15px 0;border-top:1px solid var(--line)}
+.spec li:last-child{border-bottom:1px solid var(--line)}
+.spec li span{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.spec li b{font-weight:300;font-size:21px;letter-spacing:-.01em;text-align:right}
+.spec .fn{margin-top:18px;font:400 10px/1.7 var(--mono);color:var(--mute);letter-spacing:.04em;max-width:38ch}
+.scroll{height:240vh}
+.grain{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.035;mix-blend-mode:overlay;background-size:180px;
+background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+body.nogl::after{content:"WebGL is not available in this browser.";position:fixed;inset:0;display:grid;place-items:center;z-index:3;font:500 12px var(--mono);color:var(--mute);letter-spacing:.1em}
+@media (max-width:760px){
+.word{font-size:34vw;transform:translateY(-14vh)}
+.top{font-size:10px;padding-left:20px;padding-right:20px}.top span:last-child{display:none}
+.hero{left:20px;bottom:calc(26px + env(safe-area-inset-bottom,0px))}.hero h1{font-size:clamp(36px,11vw,52px)}
+.hero p{margin-top:14px;font-size:11px}.cue{right:20px;bottom:calc(30px + env(safe-area-inset-bottom,0px))}.cue b{height:36px}
+.spec{left:20px;right:20px;top:auto;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:none;width:auto}
+.spec h2{font-size:22px;margin:10px 0 14px}.spec li{padding:9px 0}.spec li b{font-size:16px}.spec li span{font-size:10px}
+.spec .fn{display:none}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="word" id="word">NEXUS</div>
+<canvas id="gl" aria-label="Interactive 3D model of the NEXUS audio player. Drag to rotate."></canvas>
+<header class="top"><span><i></i>TSUKUYOMI LAB — 001</span><span>Portable audio / N-01</span></header>
+<div class="heroUI">
+  <section class="hero">
+    <h1><span class="ln"><i>Sound,</i></span><span class="ln"><i>machined.</i></span></h1>
+    <p>A pocket instrument milled from a single block of aluminium. Drag to turn it.</p>
+  </section>
+  <div class="cue"><b></b>Scroll</div>
+</div>
+<aside class="spec" id="spec">
+  <div class="k">N—01 / Specification</div>
+  <h2>Built for the long listen.</h2>
+  <ul>
+    <li><span>Body</span><b>CNC aluminium</b></li>
+    <li><span>Display</span><b>3.1″ OLED</b></li>
+    <li><span>DAC</span><b>32-bit / 768 kHz</b></li>
+    <li><span>Battery</span><b>60 h playback</b></li>
+    <li><span>Storage</span><b>512 GB</b></li>
+  </ul>
+  <p class="fn">Concept product by TSUKUYOMI LAB. Values are design targets, not a shipping device.</p>
+</aside>
+<main class="scroll"></main>
+<div class="grain"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas=document.getElementById('gl');
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});}
+catch(e){document.body.classList.add('nogl');return;}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=.01;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(32,1,.1,60);
+
+/* ---------- studio environment (soft-box reflections) ---------- */
+(function(){
+  const e=new THREE.Scene();
+  e.add(new THREE.Mesh(new THREE.SphereGeometry(20,32,16),new THREE.MeshBasicMaterial({color:0x0a0b0d,side:THREE.BackSide})));
+  const panel=(w,h,p,c,k)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k),side:THREE.DoubleSide}));m.position.set(p[0],p[1],p[2]);m.lookAt(0,0,0);e.add(m);};
+  panel(1.2,14,[-9,1,3],0xffffff,9);
+  panel(14,1.0,[0,9,2],0xffffff,7);
+  panel(1,12,[9,0,-5],0x9ec3ff,8);
+  panel(5,.6,[4,-6,6],0xffb48a,4);
+  panel(3,3,[0,2,-12],0xffffff,1.5);
+  const pm=new THREE.PMREMGenerator(renderer);
+  scene.environment=pm.fromScene(e,.02).texture;pm.dispose();
+})();
+const rim=new THREE.DirectionalLight(0x9fc4ff,1.2);rim.position.set(-4,3,-4);scene.add(rim);
+const warm=new THREE.DirectionalLight(0xffb48a,.7);warm.position.set(5,-2,4);scene.add(warm);
+
+/* ---------- helpers ---------- */
+function rr(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2,P=Math.PI;
+  s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.absarc(x+w-r,y+r,r,-P/2,0);s.lineTo(x+w,y+h-r);s.absarc(x+w-r,y+h-r,r,0,P/2);
+  s.lineTo(x+r,y+h);s.absarc(x+r,y+h-r,r,P/2,P);s.lineTo(x,y+r);s.absarc(x+r,y+r,r,P,P*1.5);return s;}
+function plate(w,h,r){const g=new THREE.ShapeGeometry(rr(w,h,r),24),p=g.attributes.position,uv=g.attributes.uv;
+  for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/w+.5,p.getY(i)/h+.5);return g;}
+function brushed(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
+  x.fillStyle='#a8a8a8';x.fillRect(0,0,512,512);
+  for(let i=0;i<260;i++){const g=150+Math.random()*50|0;x.fillStyle='rgba('+g+','+g+','+g+','+(.025+Math.random()*.04)+')';x.fillRect(-40,Math.random()*512,592,2+Math.random()*3);}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;}
+
+/* ---------- device ---------- */
+const W=1,H=1.7,D=.1,R=.17,B=.014,FZ=D/2+B;
+const dev=new THREE.Group();scene.add(dev);
+const br=brushed();
+const metal=new THREE.MeshStandardMaterial({color:0xd0d3d8,metalness:1,roughness:.3,roughnessMap:br});
+const bodyG=new THREE.ExtrudeGeometry(rr(W-2*B,H-2*B,R-B),{depth:D,bevelEnabled:true,bevelThickness:B,bevelSize:B,bevelSegments:5,curveSegments:40});
+bodyG.translate(0,0,-D/2);
+dev.add(new THREE.Mesh(bodyG,metal));
+
+// screen
+const sc=document.createElement('canvas');sc.width=420;sc.height=450;const sx=sc.getContext('2d');
+const stex=new THREE.CanvasTexture(sc);stex.encoding=THREE.sRGBEncoding;stex.anisotropy=8;
+const bezel=new THREE.Mesh(plate(.87,.93,.07),new THREE.MeshStandardMaterial({color:0x040405,roughness:.18,metalness:.4}));
+bezel.position.set(0,.33,FZ+.0015);dev.add(bezel);
+const screen=new THREE.Mesh(plate(.84,.9,.06),new THREE.MeshStandardMaterial({color:0x000000,emissive:0xffffff,emissiveMap:stex,emissiveIntensity:1.25,roughness:.07,metalness:.25}));
+screen.position.set(0,.33,FZ+.003);dev.add(screen);
+
+// dial
+const dial=new THREE.Group();dial.position.set(0,-.5,FZ);dev.add(dial);
+const ringMat=new THREE.MeshStandardMaterial({color:0xe4e7eb,metalness:1,roughness:.24});
+const ring=new THREE.Mesh(new THREE.CylinderGeometry(.262,.262,.028,96).rotateX(Math.PI/2),ringMat);ring.position.z=.014;dial.add(ring);
+const kn=new THREE.InstancedMesh(new THREE.BoxGeometry(.012,.0065,.03),ringMat,120),d=new THREE.Object3D();
+for(let i=0;i<120;i++){const a=i/120*Math.PI*2;d.position.set(Math.cos(a)*.262,Math.sin(a)*.262,.014);d.rotation.set(0,0,a);d.updateMatrix();kn.setMatrixAt(i,d.matrix);}
+dial.add(kn);
+const disc=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.006,64).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:0x060607,roughness:.12,metalness:.35}));
+disc.position.z=.031;dial.add(disc);
+const track=new THREE.Mesh(new THREE.TorusGeometry(.172,.0026,8,96),new THREE.MeshBasicMaterial({color:0x2c2f34}));track.position.z=.0345;dial.add(track);
+const arc=new THREE.Mesh(new THREE.TorusGeometry(.172,.0034,8,96,Math.PI*1.45),new THREE.MeshBasicMaterial({color:0xff5a1f}));arc.position.z=.0348;arc.rotation.z=Math.PI/2;arc.scale.x=-1;dial.add(arc);
+const dome=new THREE.Mesh(new THREE.SphereGeometry(.075,40,20,0,Math.PI*2,0,Math.PI/2).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:0xcfd3d8,metalness:1,roughness:.18}));
+dome.scale.z=.35;dome.position.z=.034;dial.add(dome);
+
+// side keys + port
+const keyM=new THREE.MeshStandardMaterial({color:0x9a9ea4,metalness:1,roughness:.35});
+[[.35,.22],[.02,.12]].forEach(k=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.012,k[1],.03),keyM);m.position.set(W/2+.002,k[0],0);dev.add(m);});
+const port=new THREE.Mesh(new THREE.BoxGeometry(.16,.022,.05),new THREE.MeshStandardMaterial({color:0x040405,roughness:.6}));port.position.set(0,-H/2-.0,0);dev.add(port);
+
+// back engraving
+(function(){const c=document.createElement('canvas');c.width=512;c.height=870;const x=c.getContext('2d');x.textAlign='center';
+  const draw=(dx,dy,col)=>{x.fillStyle=col;x.font='200 92px "Hanken Grotesk",sans-serif';x.fillText('NEXUS',256+dx,420+dy);
+    x.font='500 15px "IBM Plex Mono",monospace';x.fillText('N-01  ·  PORTABLE AUDIO',256+dx,470+dy);x.fillText('TSUKUYOMI LAB',256+dx,790+dy);
+    x.beginPath();x.arc(256+dx,160+dy,46,0,7);x.lineWidth=2;x.strokeStyle=col;x.stroke();x.beginPath();x.arc(256+dx,160+dy,6,0,7);x.fill();};
+  draw(1.5,1.5,'rgba(255,255,255,.55)');draw(0,0,'rgba(40,43,48,.95)');
+  const t=new THREE.CanvasTexture(c);t.anisotropy=8;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(.84,.84*870/512*.84/.84*.84),new THREE.MeshStandardMaterial({map:t,transparent:true,metalness:.6,roughness:.4,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+  m.geometry=new THREE.PlaneGeometry(.84,.84*870/512);m.position.z=-FZ-.001;m.rotation.y=Math.PI;dev.add(m);})();
+
+/* ---------- dust (depth cue) ---------- */
+const dust=(function(){const n=380,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=(Math.random()-.5)*9;a[i*3+1]=(Math.random()-.5)*5.5;a[i*3+2]=(Math.random()-.5)*8;}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));
+  const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),gr=x.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,32,32);
+  const p=new THREE.Points(g,new THREE.PointsMaterial({size:.05,map:new THREE.CanvasTexture(c),transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending,color:0xcfd6e0}));
+  scene.add(p);return p;})();
+
+/* ---------- screen content ---------- */
+function drawScreen(t){
+  sx.fillStyle='#050607';sx.fillRect(0,0,420,450);sx.textBaseline='top';
+  sx.fillStyle='#8a9097';sx.font='500 13px "IBM Plex Mono",monospace';sx.textAlign='left';sx.fillText('NOW PLAYING',28,26);
+  sx.textAlign='right';sx.fillText('FLAC · 96K',392,26);sx.textAlign='left';
+  sx.fillStyle='#f1f3f5';sx.font='300 46px "Hanken Grotesk",sans-serif';sx.fillText('Ferrofluid',28,60);
+  sx.fillStyle='#80858c';sx.font='400 17px "Hanken Grotesk",sans-serif';sx.fillText('Lab Session 01',28,118);
+  const n=44,bw=364/n,cy=262,prog=(t*.02)%1;
+  for(let i=0;i<n;i++){const v=.5+.5*Math.sin(i*.55+t*2.2)*Math.sin(i*.17+t*.9),h=14+v*96*(.55+.45*Math.sin(i*.31));
+    sx.fillStyle=i/n<prog?'#f1f3f5':'#3a3e44';sx.fillRect(28+i*bw,cy-h/2,bw*.56,h);}
+  sx.fillStyle='#ff5a1f';sx.fillRect(28+prog*364-1,cy-82,2,164);
+  sx.fillStyle='#2a2d32';sx.fillRect(28,386,364,2);sx.fillStyle='#f1f3f5';sx.fillRect(28,386,prog*364,2);
+  const s=Math.floor(prog*222),f=v=>Math.floor(v/60)+':'+String(v%60).padStart(2,'0');
+  sx.fillStyle='#8a9097';sx.font='500 13px "IBM Plex Mono",monospace';sx.fillText(f(s),28,400);sx.textAlign='right';sx.fillText('3:42',392,400);sx.textAlign='left';
+  stex.needsUpdate=true;
+}
+drawScreen(0);
+
+/* ---------- state, input, loop ---------- */
+const S={rot:0,x:0,y:0,p:0,intro:reduce?1:0};
+let mx=0,my=0,cx=0,cy=0,yaw=0,yawV=0,drag=false,lastX=0,camZ=5.2,fr=0;
+canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;try{canvas.setPointerCapture(e.pointerId);}catch(_){ }canvas.style.cursor='grabbing';});
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;if(drag){const dx=e.clientX-lastX;lastX=e.clientX;yawV=dx*.009;yaw+=yawV;}});
+addEventListener('pointerup',()=>{drag=false;canvas.style.cursor='grab';});
+addEventListener('pointercancel',()=>{drag=false;});
+function resize(){const w=innerWidth,h=innerHeight,a=w/h;renderer.setSize(w,h,false);camera.aspect=a;
+  camZ=Math.max(5.2,(2.0/a)/(2*Math.tan(THREE.MathUtils.degToRad(16))));camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+
+function frame(ts){
+  const t=ts/1000;cx+=(mx-cx)*.05;cy+=(my-cy)*.05;
+  if(!drag){const tg=Math.round(yaw/(Math.PI*2))*Math.PI*2;yawV+=(tg-yaw)*.02;yawV*=.88;yaw+=yawV;}
+  const I=S.intro,idle=reduce?0:Math.sin(t*.45)*.32*(1-S.p);
+  dev.rotation.y=-1.7*(1-I)+idle+S.rot+yaw;
+  dev.rotation.x=-.08+cy*.14+S.p*.1;
+  dev.position.set(S.x,S.y+(1-I)*-.5+(reduce?0:Math.sin(t*.8)*.03),(1-I)*-1.5);
+  dev.scale.setScalar(.9+.1*I);
+  camera.position.set(cx*.4,-cy*.2+.05,camZ+(1-I)*1.8);camera.lookAt(0,0,0);
+  dust.rotation.y=t*.012+S.p*.4;dust.position.x=S.x*.35;
+  renderer.toneMappingExposure=Math.max(.01,1.05*I);
+  if((fr++&1)===0)drawScreen(t);
+  renderer.render(scene,camera);requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- GSAP: intro + scroll ---------- */
+gsap.registerPlugin(ScrollTrigger);
+if(!reduce){
+  gsap.timeline({delay:.15})
+    .to(S,{intro:1,duration:2.6,ease:'power3.out'},0)
+    .from('#word',{opacity:0,scale:1.07,duration:2.4,ease:'power3.out'},0)
+    .from('.top span',{y:-14,opacity:0,stagger:.1,duration:1,ease:'power2.out'},.7)
+    .from('.ln i',{yPercent:110,stagger:.12,duration:1.2,ease:'power4.out'},1)
+    .from('.hero p,.cue',{opacity:0,y:12,duration:1,ease:'power2.out'},1.5);
+}
+const mm=gsap.matchMedia();
+mm.add({m:'(max-width:760px)',d:'(min-width:761px)'},ctx=>{
+  const m=ctx.conditions.m;
+  gsap.timeline({scrollTrigger:{trigger:'.scroll',start:'top top',end:'bottom bottom',scrub:1.2}})
+    .to(S,{rot:Math.PI*.9,x:m?0:-1.15,y:m?.85:0,p:1,ease:'power2.inOut',duration:1},0)
+    .to('.heroUI',{opacity:0,y:-40,duration:.35,ease:'none'},0)
+    .to('#word',{xPercent:m?0:6,opacity:.55,duration:1,ease:'none'},0)
+    .fromTo('.spec',{autoAlpha:0},{autoAlpha:1,duration:.2,ease:'none'},.58)
+    .from('.spec .k,.spec h2,.spec li,.spec .fn',{y:22,opacity:0,stagger:.05,duration:.22,ease:'power2.out'},.6);
+});
+})();
+</script>
+</body>
+</html>
